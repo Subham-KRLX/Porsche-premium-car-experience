@@ -1,96 +1,149 @@
 # Porsche Premium Car Experience
-A premium digital experience showcasing luxury Porsche vehicles, built with modern web technologies to deliver a sleek, immersive, and high-performance user journey. This project captures the essence of the Porsche brand through fluid animations, model galleries, and a sophisticated design system.
 
-This is an independent portfolio project, not an official Porsche service. The test-drive form is a client-side demonstration: it validates sample details but does not transmit or store them, contact a dealer, or create a booking.
+A Porsche-inspired frontend built with Next.js, TypeScript and React. The project explores how photography, scroll-driven animation and multi-page navigation can work together in an automotive showcase.
+
+[Live website](https://porsche-premium-car-experience-three.vercel.app/) | [Source code](https://github.com/Subham-KRLX/Porsche-premium-car-experience)
+
+This is an independent portfolio project, not an official Porsche service. It demonstrates frontend development rather than a production dealership, booking or commerce platform.
+
+## Features
+
+- Animated landing page with GSAP timelines and scroll-linked effects.
+- Horizontal model showcase covering the 718, 911, Taycan and Cayenne.
+- Dedicated model, experience, lifestyle shop and service pages.
+- Responsive navigation with active-route indicators, Escape-to-close behavior and keyboard focus handling on mobile.
+- Smooth scrolling through Lenis, with native scrolling when reduced motion is requested.
+- Test-drive request preview with required fields, email and name validation, accessible labels, and focus management after submission and reset.
+- Sample account dashboard with profile, order, wishlist and settings views.
+
+The request form runs entirely in the browser. It does not transmit or store details, contact a dealer or create a booking. The shop and account pages use sample content; authentication, checkout and persistent account data are not implemented.
 
 ## Project Showcase
-### **The Pure Porsche Experience**
-Experience the brand in its purest form with a cinematic landing page featuring car photography and dynamic typography.
+
+### Landing Page
+
+The opening section combines vehicle photography, typography and animated transitions.
+
 ![Home Page](public/screenshots/home-hero.png)
-### **Beyond The Driver’s Seat**
-Explore the philosophy behind the engineering.
+
+### Model Showcase
+
+Scroll-driven panels introduce the vehicle lineup and link to the models page.
+
 ![Models Showcase](public/screenshots/model-detail.png)
 
-### **Lifestyle Collection**
-A dedicated shop section showcasing the premium lifestyle accessories that accompany the drive.
+### Lifestyle Collection
+
+A product-grid demonstration with category labels, imagery and sample prices.
+
 ![Lifestyle Shop](public/screenshots/lifestyle-collection.png)
 
-### **75 Years of Dreams**
-Celebrating the heritage and the future of the 911 Carrera GTS.
+### Vehicle Photography
+
+The 911 Carrera section uses full-width imagery to carry the visual identity.
+
 ![Heritage Section](public/screenshots/911-carrera.png)
 
----
+## Technology
 
-## Tech Stack
+| Area | Implementation |
+| --- | --- |
+| Framework | Next.js 15 App Router and React 19 |
+| Language | TypeScript |
+| Styling | Tailwind CSS 4 |
+| Scroll animation | GSAP and ScrollTrigger |
+| Interface transitions | Framer Motion |
+| Smooth scrolling | Lenis |
+| Images and navigation | Next.js Image and Link components |
+| Icons | Lucide React |
+| Checks | ESLint, TypeScript and Node.js test runner |
 
-This project uses a modern Next.js stack:
+## Implementation Notes
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Animations**:
-  - [Framer Motion](https://www.framer.com/motion/) (UI Interactions)
-  - [GSAP](https://gsap.com/) (Complex Sequences)
-- **Smooth Scrolling**: [Lenis](https://github.com/darkroomengineering/lenis)
-- **Icons**: [Lucide React](https://lucide.dev/)
+- **Shared application shell:** the root layout provides navigation and scrolling behavior across all six routes. Reusable components hold the hero, model showcase and request form.
+- **Animation lifecycle:** GSAP effects use scoped contexts and revert on unmount. The Lenis instance is destroyed when its component unmounts or the visitor switches to reduced motion.
+- **Motion preferences:** reduced-motion visitors use native scrolling. Changes to that preference are handled without requiring a reload; this does not disable every GSAP or Framer Motion effect.
+- **Local interface state:** menu visibility, request-preview completion and dashboard tabs are managed in React. These interactions do not depend on a backend.
+- **Image handling:** remote image hosts are explicitly listed in `next.config.ts`. Some photography is externally hosted, so its availability depends on the source provider.
 
-The current application has no database, authentication, payment integration, or live booking backend. Account and shop content are demonstrations.
+## Routes
 
----
+| Route | Purpose |
+| --- | --- |
+| `/` | Landing page, model showcase and request preview |
+| `/models` | Vehicle lineup |
+| `/experience` | Brand-inspired experience page |
+| `/shop` | Lifestyle product-grid demonstration |
+| `/service` | Service and maintenance information |
+| `/dashboard` | Sample account interface |
 
 ## Getting Started
 
-Follow these steps to run the project locally.
+Use Node.js 22 LTS and npm for local development. Run the following commands from a terminal:
 
-### Prerequisites
+```bash
+git clone https://github.com/Subham-KRLX/Porsche-premium-car-experience.git
+cd Porsche-premium-car-experience
+npm ci
+npm run dev
+```
 
-- Node.js 18.18 or newer
-- npm
+Open [localhost:3000](http://localhost:3000). If that port is occupied, use the URL printed by Next.js or select another port with `npm run dev -- --port 3001`.
 
-### Installation
+No environment variables, database or external service credentials are required by the current application.
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/Subham-KRLX/Porsche-premium-car-experience.git
-    cd Porsche-premium-car-experience
-    ```
+## Verification
 
-2.  **Install dependencies:**
-    ```bash
-    npm ci
-    ```
-
-    No environment variables or external service credentials are required by the current application.
-
-3.  **Run the development server:**
-    ```bash
-    npm run dev
-    ```
-
-4.  **Open the app:**
-    Visit [http://localhost:3000](http://localhost:3000) in your browser.
-
-## Build & Deployment
-
-Run the code checks before building:
+Run these checks before submitting changes:
 
 ```bash
 npm run lint
 npm run typecheck
 npm test
-```
-
-To build the application for production:
-
-```bash
 npm run build
 ```
 
-This application is optimized for deployment on **Vercel**.
+The four automated tests exercise the smooth-scroll lifecycle: managed animation frames, reduced-motion initialization, preference changes, and cleanup during unmount and remount. They use mocked browser and Lenis interfaces; they are not end-to-end tests of the website.
 
-1.  Push your code to GitHub.
-2.  Import the project in Vercel.
-3.  Deploy with the default Next.js build settings.
+For interface changes, also check navigation, model scrolling and the request-preview flow at desktop and mobile widths. Use sample details in the form.
 
-## 📄 License
+## Production
 
-This project is licensed under the MIT License.
+Build and preview locally:
+
+```bash
+npm run build
+npm run start
+```
+
+For Vercel, import the repository using the Next.js preset, install with `npm ci` and build with `npm run build`. Keep the default output directory. The current application does not require deployment secrets.
+
+## Project Structure
+
+```text
+src/
+  app/
+    page.tsx              Landing page
+    layout.tsx            Shared application shell and metadata
+    globals.css           Global styles and theme
+    models/page.tsx       Vehicle lineup
+    experience/page.tsx   Experience page
+    shop/page.tsx         Lifestyle shop demonstration
+    service/page.tsx      Service information
+    dashboard/page.tsx    Sample account interface
+  components/
+    Navbar.tsx            Desktop and mobile navigation
+    Hero.tsx              Landing-page animation
+    Models.tsx            Horizontal model showcase
+    BookingForm.tsx       Client-side request preview
+    SmoothScroll.tsx      Lenis lifecycle and motion preferences
+public/screenshots/       Website screenshots used above
+tests/                    Smooth-scroll regression tests
+next.config.ts            Next.js configuration and image host allowlist
+```
+
+## Project Scope
+
+This repository is a frontend case study. Backend integration, real account management, payment processing and confirmed appointments would require separate implementation and testing.
+
+A source-code license file has not yet been added to the repository. Porsche branding and third-party imagery are used as part of the showcase; this project does not claim affiliation with Porsche.
