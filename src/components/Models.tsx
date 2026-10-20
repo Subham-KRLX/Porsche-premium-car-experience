@@ -108,7 +108,7 @@ export const Models = () => {
                       <span className="text-xl font-light text-zinc-300 tracking-widest uppercase">
                         {model.price}
                       </span>
-                      <Link href="/models" className="flex items-center space-x-3 text-sm font-bold uppercase tracking-widest hover:text-porsche-red transition-colors group">
+                      <Link href={model.id === "911" ? "/studio" : "/models"} className="flex items-center space-x-3 text-sm font-bold uppercase tracking-widest hover:text-porsche-red transition-colors group">
                         <span>Configure</span>
                         <ArrowRight size={18} className="transition-transform group-hover:translate-x-2" />
                       </Link>

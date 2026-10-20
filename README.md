@@ -15,6 +15,7 @@ This is an independent portfolio project, not an official Porsche service. It de
 - Smooth scrolling through Lenis, with native scrolling when reduced motion is requested.
 - Test-drive request preview with required fields, email and name validation, accessible labels, and focus management after submission and reset.
 - Sample account dashboard with profile, order, wishlist and settings views.
+- A separate 911 Studio with four paint choices, two wheel designs, three interior concepts, an itemized concept-price summary and a browser-saved garage.
 
 The request form runs entirely in the browser. It does not transmit or store details, contact a dealer or create a booking. The shop and account pages use sample content; authentication, checkout and persistent account data are not implemented.
 
@@ -60,7 +61,7 @@ The 911 Carrera section uses full-width imagery to carry the visual identity.
 
 ## Implementation Notes
 
-- **Shared application shell:** the root layout provides navigation and scrolling behavior across all six routes. Reusable components hold the hero, model showcase and request form.
+- **Shared application shell:** the root layout provides navigation and scrolling behavior. Reusable components hold the hero, model showcase and request form; the studio has its own scoped layout and styles.
 - **Animation lifecycle:** GSAP effects use scoped contexts and revert on unmount. The Lenis instance is destroyed when its component unmounts or the visitor switches to reduced motion.
 - **Motion preferences:** reduced-motion visitors use native scrolling. Changes to that preference are handled without requiring a reload; this does not disable every GSAP or Framer Motion effect.
 - **Local interface state:** menu visibility, request-preview completion and dashboard tabs are managed in React. These interactions do not depend on a backend.
@@ -76,6 +77,16 @@ The 911 Carrera section uses full-width imagery to carry the visual identity.
 | `/shop` | Lifestyle product-grid demonstration |
 | `/service` | Service and maintenance information |
 | `/dashboard` | Sample account interface |
+| `/studio` | 911 configuration study and build summary |
+| `/studio/garage` | Save, reopen, rename and delete configurations on this browser |
+
+### Studio Scope
+
+The studio uses 2D exterior reference images, not an interactive 3D model. Paint, wheel and camera choices change the reference image; interior concepts appear in the summary only. Image references use Porsche's publicly accessible rendering service and can become unavailable if that service changes. An explicit error state and retry control preserve configuration choices when an image fails.
+
+Prices and option combinations are illustrative, not official quotations or ordering specifications. Build names and choices are stored under the versioned `porsche-911-studio.garage.v1` localStorage key, with a limit of 12 builds. Data is not synchronized across devices. Invalid or unsupported saved data is not silently overwritten; resetting that garage requires explicit confirmation.
+
+The studio is isolated in `src/app/studio`, `src/components/studio`, `src/lib/studio.ts` and `src/lib/studio-renders.json`. Its entry points in existing interface code are the `911 Studio` navigation link and the 911's `Configure` link. Removing those links and the studio files restores the original showcase. The visual layout takes inspiration from the [official Porsche configurator](https://configurator.porsche.com/en-US/mode/model/992142); this project is independent and does not claim rights to Porsche's imagery or branding.
 
 ## Getting Started
 
@@ -103,7 +114,7 @@ npm test
 npm run build
 ```
 
-The four automated tests exercise the smooth-scroll lifecycle: managed animation frames, reduced-motion initialization, preference changes, and cleanup during unmount and remount. They use mocked browser and Lenis interfaces; they are not end-to-end tests of the website.
+The smooth-scroll tests exercise managed animation frames, reduced-motion initialization, preference changes, and cleanup during unmount and remount. Studio tests cover option combinations, price calculations, storage validation, capacity limits, save/update/delete behavior and image-reference coverage. These use mocked interfaces; they are not end-to-end tests of the website.
 
 For interface changes, also check navigation, model scrolling and the request-preview flow at desktop and mobile widths. Use sample details in the form.
 

@@ -54,6 +54,7 @@ export const Navbar = () => {
 
   const navLinks = [
     { name: "Models", href: "/models" },
+    { name: "911 Studio", href: "/studio" },
     { name: "Experience", href: "/experience" },
     { name: "Shop", href: "/shop" },
     { name: "Service", href: "/service" },
