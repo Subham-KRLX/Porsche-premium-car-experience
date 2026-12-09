@@ -83,7 +83,9 @@ export const Navbar = () => {
               key={link.name}
               href={link.href}
               aria-current={pathname === link.href ? "page" : undefined}
-              className="text-sm uppercase tracking-widest font-medium hover:text-porsche-red transition-colors"
+              className={`relative py-1 text-sm uppercase tracking-widest font-medium transition-colors hover:text-white after:absolute after:left-0 after:-bottom-1 after:h-px after:bg-porsche-red after:transition-all after:duration-300 ${
+                pathname === link.href ? "text-white after:w-full" : "text-zinc-300 after:w-0 hover:after:w-full"
+              }`}
             >
               {link.name}
             </Link>

@@ -165,7 +165,7 @@ export default function DashboardPage() {
               <div 
                 key={item.id} 
                 onClick={() => setActiveTab(item.id)}
-                className="p-10 border border-white/10 hover:border-porsche-red transition-all duration-500 group cursor-pointer bg-zinc-900/30"
+                className="p-10 border border-white/15 hover:border-porsche-red hover:bg-zinc-900/80 transition-all duration-500 group cursor-pointer bg-zinc-900/60"
               >
                 <div className="text-porsche-red mb-8 group-hover:scale-110 transition-transform duration-300">
                   {item.icon}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
-import Image from "next/image";
+import { FadeImage } from "@/components/FadeImage";
 
 export default function ShopPage() {
   const products = [
@@ -8,7 +8,7 @@ export default function ShopPage() {
       name: "911 Turbo S Model Car",
       price: "$120.00",
       category: "Models",
-      image: "https://a.storyblok.com/f/322327/5760x1899/635c30351d/cz26w10ox0003-911-turbo-s-side-desktop.jpg/m/2560x822/smart/filters:format(webp)",
+      image: "https://images.unsplash.com/photo-1570374910698-6db3d787e6fb?auto=format&fit=crop&q=80&w=900",
     },
       {
         name: "Heritage Chronograph",
@@ -26,7 +26,7 @@ export default function ShopPage() {
       name: "Porsche Design Backpack",
       price: "$450.00",
       category: "Accessories",
-      image: "https://img.shopstyle-cdn.com/sim/a7/2f/a72f308617d4844c374dd93d9b1ab875_best/roadster-evo-nylon-backpack-xs.jpg",
+      image: "https://images.unsplash.com/photo-1642375352724-8b523c67b8be?auto=format&fit=crop&q=80&w=900",
     }
   ];
 
@@ -40,12 +40,12 @@ export default function ShopPage() {
       </div>
 
       <section className="container mx-auto px-6 py-12">
-        <div className="flex justify-between items-end mb-12">
+        <div className="flex flex-col gap-8 sm:flex-row sm:justify-between sm:items-end mb-12">
           <div>
             <span className="text-porsche-red uppercase tracking-[0.3em] font-bold text-sm mb-6 block">Porsche Shop</span>
-            <h1 className="text-6xl md:text-8xl font-heading font-bold uppercase">Lifestyle <br/><span className="italic">Collection.</span></h1>
+            <h1 className="text-5xl sm:text-6xl md:text-8xl font-heading font-bold uppercase">Lifestyle <br/><span className="italic">Collection.</span></h1>
           </div>
-          <Link href="/#booking" className="flex items-center space-x-3 bg-white text-black px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-porsche-red hover:text-white transition-all duration-300">
+          <Link href="/#booking" className="w-fit flex items-center space-x-3 bg-white text-black px-8 py-4 uppercase tracking-widest text-sm font-bold hover:bg-porsche-red hover:text-white transition-all duration-300">
             <ShoppingBag size={18} />
             <span>View Cart (0)</span>
           </Link>
@@ -55,11 +55,12 @@ export default function ShopPage() {
           {products.map((product, i) => (
             <Link href="/#booking" key={i} className="group cursor-pointer">
               <div className="relative aspect-square overflow-hidden bg-zinc-900 mb-6">
-                <Image 
-                  src={product.image} 
-                  alt={product.name} 
-                  fill 
-                  className="object-cover transition-transform duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100"
+                <FadeImage
+                  src={product.image}
+                  alt={product.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-110 brightness-90 group-hover:brightness-100"
                 />
               </div>
               <span className="text-[10px] uppercase tracking-[0.2em] text-zinc-500 font-bold mb-2 block">{product.category}</span>
