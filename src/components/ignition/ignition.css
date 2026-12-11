@@ -1,0 +1,149 @@
+.ignition {
+  --cream: #f4ead9;
+  --red: #d5001c;
+  position: relative;
+  height: 850svh;
+  background: #040405;
+  color: var(--cream);
+}
+.ignition-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.ignition.is-studio .ignition-stage { cursor: grab; }
+.ignition.is-studio .ignition-stage:active { cursor: grabbing; }
+.ignition-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.is-ready .ignition-canvas { opacity: 1; }
+.ignition-canvas canvas { touch-action: pan-y !important; }
+.ignition-shade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  background: linear-gradient(to top, rgb(4 4 5 / 0.75), transparent);
+  pointer-events: none;
+}
+
+.ignition-chapter {
+  position: absolute;
+  padding: 0 clamp(1.5rem, 5vw, 5rem);
+  bottom: clamp(2.5rem, 9vh, 6rem);
+  max-width: 40rem;
+  pointer-events: none;
+  transform: translateY(var(--rise, 0));
+}
+.ignition-chapter:not(.is-start) { opacity: 0; visibility: hidden; }
+.ignition-chapter :is(button, a, label, fieldset) { pointer-events: auto; }
+.ignition-chapter.is-left, .ignition-chapter.is-start { left: 0; }
+.ignition-chapter.is-right { right: 0; top: 20vh; bottom: auto; }
+.ignition-chapter.is-drive { left: 0; }
+.ignition-chapter h2 {
+  font-family: var(--font-heading);
+  font-stretch: 125%;
+  font-weight: 750;
+  font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.ignition-chapter.is-drive h2 { font-size: clamp(3rem, 6vw, 6rem); }
+.ignition-chapter > p { margin-top: 1.25rem; max-width: 27rem; font-size: 1.0625rem; line-height: 1.6; color: rgb(244 234 217 / 0.78); }
+
+.ignition-key { display: flex; align-items: center; gap: 1.75rem; }
+.ignition-key p { font-size: 1rem; line-height: 1.5; color: rgb(244 234 217 / 0.78); }
+.ignition-hold {
+  position: relative;
+  flex: none;
+  width: 8.5rem;
+  height: 8.5rem;
+  border-radius: 50%;
+  background: rgb(4 4 5 / 0.5);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ignition-hold:active:not(:disabled) { transform: scale(0.95); }
+.ignition-hold:disabled { cursor: progress; color: rgb(244 234 217 / 0.6); }
+.ignition-hold svg { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; }
+.ignition-hold-track { stroke: rgb(244 234 217 / 0.3); stroke-width: 1.5; }
+.ignition-hold-ring { stroke: var(--red); stroke-width: 4; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ignition-chapter .ignition-go { margin: 0; font-size: 1.125rem; color: var(--cream); animation: ignition-in 1.2s 1s ease both; }
+@keyframes ignition-in { from { opacity: 0; } }
+
+.ignition-paints { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+.ignition-paints legend { margin-bottom: 0.75rem; font-size: 1.0625rem; }
+.ignition-paints label { position: relative; width: 2.75rem; height: 2.75rem; cursor: pointer; }
+.ignition-paints input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.ignition-paints input + span { display: block; height: 100%; border-radius: 50%; border: 1px solid rgb(244 234 217 / 0.35); box-shadow: inset 0 6px 10px rgb(255 255 255 / 0.22); transition: transform 0.25s; }
+.ignition-paints input:checked + span { outline: 2px solid var(--cream); outline-offset: 4px; transform: scale(0.88); }
+.ignition-paints input:focus-visible + span { outline: 2px solid #fff; outline-offset: 6px; }
+.ignition-chapter .ignition-hint { margin-top: 1rem; font-size: 0.9375rem; }
+.ignition-cta { display: inline-flex; align-items: center; gap: 0.75rem; margin-top: 1.5rem; padding: 0.95rem 1.5rem; background: var(--red); color: #fff; font-weight: 600; transition: background 0.2s; }
+.ignition-cta:hover { background: #ee1230; }
+
+.ignition-dash { position: absolute; right: clamp(1rem, 3vw, 3rem); bottom: clamp(1rem, 4vh, 2.5rem); display: flex; align-items: center; gap: 1.25rem; }
+.ignition-sound { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1px solid rgb(244 234 217 / 0.3); background: rgb(4 4 5 / 0.5); cursor: pointer; }
+.ignition-sound:hover { border-color: var(--cream); }
+.ignition-shifter { position: relative; width: 6rem; height: 6rem; }
+.ignition-shifter svg { position: absolute; inset: 0; fill: none; stroke: rgb(244 234 217 / 0.28); stroke-width: 1.5; }
+.ignition-shifter button { position: absolute; width: 2rem; height: 2rem; margin: -1rem; border-radius: 50%; background: #0c0c0e; font-size: 0.875rem; font-weight: 600; color: rgb(244 234 217 / 0.75); cursor: pointer; transition: background 0.25s, color 0.25s; }
+.ignition-shifter button:hover { color: #fff; }
+.ignition-shifter button[aria-current] { background: var(--red); color: #fff; }
+.ignition-shifter [data-gear="N"] { left: 50%; top: 50%; }
+.ignition-shifter [data-gear="1"] { left: 16.7%; top: 16.7%; }
+.ignition-shifter [data-gear="2"] { left: 16.7%; top: 83.3%; }
+.ignition-shifter [data-gear="3"] { left: 83.3%; top: 16.7%; }
+.ignition-shifter [data-gear="4"] { left: 83.3%; top: 83.3%; }
+.ignition-tach { width: 8.5rem; }
+.ignition-tach line { stroke: rgb(244 234 217 / 0.75); stroke-width: 1.2; }
+.ignition-tach text { fill: rgb(244 234 217 / 0.9); font-size: 9px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+.ignition-tach .ignition-tach-unit { font-size: 6.5px; font-weight: 400; }
+.ignition-redline { fill: none; stroke: var(--red); stroke-width: 4; }
+.ignition-needle { stroke: #ff2a1c; stroke-width: 2.2; stroke-linecap: round; }
+.ignition-cap { fill: #1b1b1e; stroke: rgb(244 234 217 / 0.4); }
+.ignition :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+@media (max-width: 820px) {
+  .ignition-chapter { right: 0; max-width: none; bottom: 9.5rem; }
+  .ignition-chapter.is-right { left: 0; top: auto; bottom: 9.5rem; }
+  .ignition-chapter > p { font-size: 1rem; margin-top: 0.75rem; }
+  .ignition-hold { width: 7rem; height: 7rem; }
+  .ignition-key { gap: 1.25rem; }
+  .ignition-key p { font-size: 0.9375rem; }
+  .ignition-tach { width: 6.5rem; }
+  .ignition-dash { left: 1.5rem; right: 1.5rem; justify-content: space-between; }
+  .ignition-shade { height: 60%; background: linear-gradient(to top, rgb(4 4 5 / 0.9) 35%, transparent); }
+  .ignition-paints { margin-top: 1rem; }
+  .ignition-cta { margin-top: 1rem; }
+  .ignition-chapter .ignition-hint { margin-top: 0.5rem; }
+}
+/* Phones held sideways. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .ignition-chapter { right: auto; max-width: 24rem; bottom: 1.5rem; }
+  .ignition-chapter.is-right { left: auto; right: 0; top: 5rem; bottom: auto; max-width: 20rem; }
+  .ignition-chapter h2, .ignition-chapter.is-drive h2 { font-size: 1.9rem; }
+  .ignition-chapter > p { font-size: 0.875rem; line-height: 1.45; margin-top: 0.6rem; max-width: 18rem; }
+  .ignition-hold { width: 5.5rem; height: 5.5rem; font-size: 0.875rem; }
+  .ignition-paints { margin-top: 0.75rem; gap: 0.5rem; }
+  .ignition-paints legend { margin-bottom: 0.4rem; font-size: 0.9375rem; }
+  .ignition-chapter .ignition-hint { display: none; }
+  .ignition-cta { margin-top: 0.9rem; padding: 0.65rem 1.1rem; font-size: 0.9375rem; }
+  .ignition-dash { left: auto; right: 1.5rem; bottom: 0.75rem; justify-content: flex-end; }
+  .ignition-tach { width: 5.5rem; }
+}
+@media (max-width: 360px) {
+  .ignition-chapter h2, .ignition-chapter.is-drive h2 { font-size: 2rem; }
+  .ignition-chapter > p { font-size: 0.9375rem; line-height: 1.45; }
+  .ignition-hold { width: 6rem; height: 6rem; font-size: 0.9375rem; }
+  .ignition-paints { gap: 0.5rem; }
+  .ignition-paints label { width: 2.5rem; height: 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ignition-chapter .ignition-go { animation: none; }
+  .ignition-chapter { transform: none; }
+}

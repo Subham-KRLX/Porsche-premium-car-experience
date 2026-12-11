@@ -3,17 +3,24 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 
+let active: Lenis | undefined;
+
+/** Glides to a position. Goes through Lenis when it is running, or the two would fight over the page. */
+export function scrollToY(top: number, instant = false) {
+  if (active) active.scrollTo(top, { immediate: instant, duration: 1.6 });
+  else window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+}
+
 export const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let lenis: Lenis | undefined;
 
     const syncMotionPreference = () => {
-      lenis?.destroy();
-      lenis = undefined;
+      active?.destroy();
+      active = undefined;
       if (reducedMotion.matches) return;
 
-      lenis = new Lenis({
+      active = new Lenis({
         autoRaf: true,
         duration: 1.2,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -31,7 +38,8 @@ export const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
 
     return () => {
       reducedMotion.removeEventListener("change", syncMotionPreference);
-      lenis?.destroy();
+      active?.destroy();
+      active = undefined;
     };
   }, []);
 
