@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Ignition } from "@/components/ignition/Ignition";
 import { Models } from "@/components/Models";
 import { BookingForm } from "@/components/BookingForm";
@@ -9,7 +10,10 @@ export default function Home() {
       <main>
         <Ignition />
         <Models />
-        <BookingForm />
+        {/* Reads the address bar to see which car you came for. */}
+        <Suspense>
+          <BookingForm />
+        </Suspense>
       </main>
       <Footer />
     </>

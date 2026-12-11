@@ -7,8 +7,10 @@ let active: Lenis | undefined;
 
 /** Glides to a position. Goes through Lenis when it is running, or the two would fight over the page. */
 export function scrollToY(top: number, instant = false) {
-  if (active) active.scrollTo(top, { immediate: instant, duration: 1.6 });
-  else window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+  if (active) {
+    active.resize(); // The page may have grown since Lenis last measured it.
+    active.scrollTo(top, { immediate: instant, duration: 1.6 });
+  } else window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
 }
 
 export const SmoothScroll = ({ children }: { children: React.ReactNode }) => {
