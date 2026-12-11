@@ -60,7 +60,7 @@
   color: #c4c4c4;
 }
 .studio-wordmark {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-archivo), sans-serif;
   font-size: 14px;
   font-weight: 600;
 }
@@ -227,7 +227,7 @@
   font-size: 21px;
   margin: 8px 0 26px;
   font-weight: 500;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: var(--font-archivo), sans-serif;
 }
 .studio-steps {
   display: grid;
@@ -263,7 +263,7 @@
 .studio-option-content legend,
 .studio-option-content h2 {
   font:
-    500 22px/1.25 "Space Grotesk",
+    500 22px/1.25 var(--font-archivo),
     sans-serif;
   margin: 0;
 }
@@ -476,7 +476,7 @@
 .studio-pricebar strong {
   display: block;
   font:
-    500 30px/1.5 "Space Grotesk",
+    500 30px/1.5 var(--font-archivo),
     sans-serif;
 }
 .studio-next {
@@ -526,7 +526,7 @@
 }
 .studio-garage-heading h1 {
   font:
-    500 54px/1.2 "Space Grotesk",
+    500 54px/1.2 var(--font-archivo),
     sans-serif;
   margin: 12px 0;
 }
@@ -639,7 +639,7 @@
 }
 .studio-build-bottom strong {
   font:
-    500 22px/1.5 "Space Grotesk",
+    500 22px/1.5 var(--font-archivo),
     sans-serif;
 }
 .studio-build-tools {
