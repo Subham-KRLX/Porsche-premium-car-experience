@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +9,7 @@ import { Hero } from "@/components/Hero";
 import { scrollToY } from "@/components/SmoothScroll";
 import { EngineSound } from "@/lib/engine-sound";
 import { clamp, GEARS, gearAt, MAX_RPM, PAINTS, roadSpeed, studioAmount, targetRpm, within, type Drive } from "@/lib/ignition";
+import { SceneBoundary, support3D } from "./support";
 import "./ignition.css";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
@@ -16,28 +17,6 @@ const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const HOLD_SECONDS = 0.9;
 const DIAL_START = -120;
 const DIAL_SWEEP = 240;
-
-/** Falls back to the photo hero where 3D is unavailable. */
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onError();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
-
-function supports3D() {
-  try {
-    return Boolean(document.createElement("canvas").getContext("webgl2"));
-  } catch {
-    return false;
-  }
-}
 
 export function Ignition() {
   const [support, setSupport] = useState<"checking" | "full" | "lite" | "none">("checking");
@@ -70,8 +49,7 @@ export function Ignition() {
   });
 
   useEffect(() => {
-    const touch = window.matchMedia("(pointer: coarse)").matches;
-    setSupport(!supports3D() ? "none" : touch ? "lite" : "full");
+    setSupport(support3D());
   }, []);
 
   // The photo hero is shorter, so the scroll animations below need new positions.
@@ -308,7 +286,7 @@ export function Ignition() {
 
         <div className="ignition-chapter is-left" ref={(el) => { chapters.current[4] = el; }}>
           <h2>Make it<br />yours.</h2>
-          <fieldset className="ignition-paints">
+          <fieldset className="paints ignition-paints">
             <legend>{PAINTS.find((item) => item.id === paint)?.name}</legend>
             {PAINTS.map((item) => (
               <label key={item.id} title={item.name}>
@@ -328,7 +306,7 @@ export function Ignition() {
             ))}
           </fieldset>
           <p className="ignition-hint">Drag the car to turn it.</p>
-          <Link href="/studio" className="ignition-cta">
+          <Link href={`/studio?paint=${paint}`} className="ignition-cta">
             Configure in 911 Studio <ArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>

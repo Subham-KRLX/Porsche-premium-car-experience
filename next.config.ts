@@ -1,15 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The account page is now the garage.
+  redirects: async () => [{ source: "/dashboard", destination: "/studio/garage", permanent: true }],
   images: {
     remotePatterns: [
       {
         protocol: "https",
         hostname: "images.unsplash.com",
-      },
-      {
-        protocol: "https",
-        hostname: "images.drivespark.com",
       },
       {
         protocol: "https",

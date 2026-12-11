@@ -2,27 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Check,
-  Pencil,
-  Plus,
-  Trash2,
-  Warehouse,
-  X,
-} from "lucide-react";
-import { StudioPreview } from "./StudioPreview";
+import Image from "next/image";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   MAX_BUILDS,
   STORAGE_KEY,
-  money,
   readGarage,
   removeBuild,
   saveBuild,
   selections,
   storageMessage,
-  totalPrice,
   type SavedBuild,
 } from "@/lib/studio";
 
@@ -54,195 +43,113 @@ export function StudioGarage() {
 
   function rename(build: SavedBuild) {
     if (!name.trim()) {
-      setMessage("Enter a build name before saving.");
+      setMessage("Enter a name before saving.");
       return;
     }
     try {
-      const fresh = readGarage(window.localStorage).find(
-        (item) => item.id === build.id,
-      );
-      if (!fresh)
-        throw new Error(
-          "This build was removed in another tab. Reload your garage.",
-        );
-      setBuilds(
-        saveBuild(window.localStorage, {
-          ...fresh,
-          name,
-          updatedAt: new Date().toISOString(),
-        }),
-      );
+      const fresh = readGarage(window.localStorage).find((item) => item.id === build.id);
+      if (!fresh) throw new Error("This car was removed in another tab. Reload your garage.");
+      setBuilds(saveBuild(window.localStorage, { ...fresh, name, updatedAt: new Date().toISOString() }));
       setEditing(null);
-      setMessage("Build renamed.");
+      setMessage("Renamed.");
     } catch (error) {
       setMessage(storageMessage(error));
     }
   }
 
   function remove(build: SavedBuild) {
-    if (
-      !window.confirm(
-        `Delete "${build.name}" from this device? This cannot be undone.`,
-      )
-    )
-      return;
+    if (!window.confirm(`Delete "${build.name}" from this device? This cannot be undone.`)) return;
     try {
       setBuilds(removeBuild(window.localStorage, build.id));
       setEditing(null);
-      setMessage("Build removed from My Garage.");
+      setMessage(`${build.name} was deleted.`);
     } catch (error) {
       setMessage(storageMessage(error));
     }
   }
 
   function clearInvalidGarage() {
-    if (
-      !window.confirm(
-        "Reset this studio's saved garage? Its existing builds will be permanently removed. Other browser data will not be changed.",
-      )
-    )
-      return;
+    if (!window.confirm("Reset your garage? Its saved cars will be permanently removed.")) return;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
       setBuilds([]);
       setIssue("");
-      setMessage("Garage reset. You can save a fresh build.");
+      setMessage("Garage reset.");
     } catch (error) {
       setMessage(storageMessage(error));
     }
   }
 
   return (
-    <main className="studio-main studio-garage">
-      <header className="studio-topbar">
-        <Link href="/studio" className="studio-back">
-          <ArrowLeft size={15} /> Back to Studio
+    <main className="page">
+      <header className="page-head">
+        <h1 className="display">Garage</h1>
+        <Link className="button" href="/studio">
+          <Plus size={18} aria-hidden="true" /> New car
         </Link>
-        <span className="studio-wordmark">911 STUDIO</span>
-        <span className="studio-garage-link">
-          <Warehouse size={17} /> My Garage
-        </span>
       </header>
-      <div className="studio-garage-heading">
-        <div>
-          <span className="studio-eyebrow">A COLLECTION OF YOUR OWN</span>
-          <h1>
-            My Garage<span>.</span>
-          </h1>
-          <p>Your choices. Ready when you are.</p>
-        </div>
-        <Link className="studio-new-build" href="/studio">
-          <Plus size={17} /> New configuration
-        </Link>
-      </div>
-      <div className="studio-garage-meta">
-        <span>
-          {ready ? `${builds.length} / ${MAX_BUILDS} builds` : "Loading garage"}
-        </span>
-        <span>Saved on this browser only</span>
-      </div>
-      <p className="studio-feedback" role="status" aria-live="polite">
-        {message}
+      <p className="garage-note" role="status">
+        {message || (ready && !issue && builds.length > 0 && `${builds.length} of ${MAX_BUILDS} spaces taken. Saved in this browser only.`)}
       </p>
+
       {issue ? (
-        <div className="studio-empty" role="alert">
-          <Warehouse size={32} />
+        <div className="garage-empty" role="alert">
           <h2>Your garage needs attention.</h2>
-          <p>{issue}</p>
-          <p>
-            Nothing has been overwritten. Reset only if you are happy to discard
-            this studio&apos;s saved data.
-          </p>
-          <button type="button" onClick={clearInvalidGarage}>
-            Reset saved garage
+          <p>{issue} Reset only if you are happy to lose the saved cars.</p>
+          <button type="button" className="button" onClick={clearInvalidGarage}>
+            Reset garage
           </button>
         </div>
-      ) : !ready ? (
-        <div className="studio-empty">
-          <p>Loading saved configurations...</p>
-        </div>
-      ) : builds.length === 0 ? (
-        <div className="studio-empty">
-          <Warehouse size={38} />
-          <h2>Every collection starts with one.</h2>
-          <p>Give your first 911 a place in the garage.</p>
-          <Link href="/studio" className="studio-new-build">
-            Configure your 911 <ArrowUpRight size={17} />
+      ) : ready && builds.length === 0 ? (
+        <div className="garage-empty">
+          <h2>Nothing parked here yet.</h2>
+          <p>Build a 911 in the studio and it will be waiting here.</p>
+          <Link href="/studio" className="button">
+            Build a 911
           </Link>
         </div>
       ) : (
-        <div className="studio-garage-grid">
+        <ul className="garage">
           {builds.map((build) => {
-            const selected = selections(build.config);
+            const { paint, wheels, height } = selections(build.config);
+            const href = `/studio?build=${encodeURIComponent(build.id)}`;
             return (
-              <article className="studio-build" key={build.id}>
-                <Link
-                  href={`/studio?build=${encodeURIComponent(build.id)}`}
-                  aria-label={`Edit ${build.name}`}
-                  className="studio-build-image"
-                >
-                  <StudioPreview config={build.config} compact />
-                  <ArrowUpRight size={20} className="studio-build-arrow" />
+              <li key={build.id}>
+                <Link href={href} aria-label={`Edit ${build.name}`} className="garage-photo">
+                  <Image
+                    src={build.picture ?? "/turbo.webp"}
+                    alt={`911 Turbo in ${paint.name}`}
+                    fill
+                    sizes="(max-width: 700px) 100vw, 50vw"
+                    unoptimized={Boolean(build.picture)}
+                    className="object-cover"
+                  />
                 </Link>
-                <div className="studio-build-content">
-                  <span className="studio-eyebrow">911 CARRERA GTS</span>
+                <div className="garage-row">
                   {editing === build.id ? (
                     <form
-                      className="studio-rename"
                       onSubmit={(event) => {
                         event.preventDefault();
                         rename(build);
                       }}
                     >
-                      <label
-                        className="studio-sr-only"
-                        htmlFor={`name-${build.id}`}
-                      >
-                        Build name
+                      <label className="sr-only" htmlFor={`name-${build.id}`}>
+                        Name
                       </label>
-                      <input
-                        id={`name-${build.id}`}
-                        value={name}
-                        maxLength={48}
-                        required
-                        autoFocus
-                        onChange={(event) => setName(event.target.value)}
-                      />
-                      <button
-                        type="submit"
-                        className="studio-icon"
-                        title="Save name"
-                        aria-label="Save name"
-                      >
-                        <Check size={17} />
+                      <input id={`name-${build.id}`} className="field" value={name} maxLength={48} autoFocus onChange={(event) => setName(event.target.value)} />
+                      <button type="submit" className="icon-button" aria-label="Save name">
+                        <Check size={18} />
                       </button>
-                      <button
-                        type="button"
-                        className="studio-icon"
-                        title="Cancel rename"
-                        aria-label="Cancel rename"
-                        onClick={() => setEditing(null)}
-                      >
-                        <X size={17} />
+                      <button type="button" className="icon-button" aria-label="Cancel" onClick={() => setEditing(null)}>
+                        <X size={18} />
                       </button>
                     </form>
                   ) : (
-                    <h2>{build.name}</h2>
-                  )}
-                  <p>
-                    {selected.paint.name} / {selected.wheels.name}
-                  </p>
-                  <p>{selected.trim.name}</p>
-                  <div className="studio-build-bottom">
-                    <div>
-                      <small>Concept total</small>
-                      <strong>{money(totalPrice(build.config))}</strong>
-                    </div>
-                    <div className="studio-build-tools">
+                    <>
+                      <h2>{build.name}</h2>
                       <button
-                        className="studio-icon"
                         type="button"
-                        title="Rename build"
+                        className="icon-button"
                         aria-label={`Rename ${build.name}`}
                         onClick={() => {
                           setEditing(build.id);
@@ -250,37 +157,22 @@ export function StudioGarage() {
                           setMessage("");
                         }}
                       >
-                        <Pencil size={16} />
+                        <Pencil size={17} />
                       </button>
-                      <button
-                        className="studio-icon"
-                        type="button"
-                        title="Delete build"
-                        aria-label={`Delete ${build.name}`}
-                        onClick={() => remove(build)}
-                      >
-                        <Trash2 size={16} />
+                      <button type="button" className="icon-button" aria-label={`Delete ${build.name}`} onClick={() => remove(build)}>
+                        <Trash2 size={17} />
                       </button>
-                    </div>
-                  </div>
-                  <Link
-                    className="studio-edit-link"
-                    href={`/studio?build=${encodeURIComponent(build.id)}`}
-                  >
-                    Continue configuring <ArrowUpRight size={15} />
-                  </Link>
+                    </>
+                  )}
                 </div>
-              </article>
+                <p>
+                  {paint.name}, {wheels.name.toLowerCase()} wheels, {height.name.toLowerCase()} height
+                </p>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
-      <footer className="studio-footer">
-        <span>Independent concept. Illustrative prices in USD.</span>
-        <Link href="/studio">
-          Return to Studio <ArrowUpRight size={14} />
-        </Link>
-      </footer>
     </main>
   );
 }

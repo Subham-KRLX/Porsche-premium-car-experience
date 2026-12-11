@@ -1,62 +1,38 @@
+/** The first five match the colours on the home page, which links here with the one you picked. */
 export const PAINTS = [
-  { id: "white", name: "White", color: "#eeeeeb", price: 0 },
-  { id: "black", name: "Black", color: "#202124", price: 900 },
-  { id: "red", name: "Guards Red", color: "#bd1827", price: 1800 },
-  { id: "silver", name: "GT Silver", color: "#a6a8ab", price: 1200 },
+  { id: "red", name: "Guards Red", color: "#ab0a10", metal: 0 },
+  { id: "silver", name: "GT Silver", color: "#83868b", metal: 0.62 },
+  { id: "blue", name: "Riviera Blue", color: "#0a72b8", metal: 0 },
+  { id: "yellow", name: "Speed Yellow", color: "#e8a800", metal: 0 },
+  { id: "black", name: "Black", color: "#0a0a0c", metal: 0 },
+  { id: "white", name: "Grand Prix White", color: "#d9d7cf", metal: 0 },
+  { id: "green", name: "Irish Green", color: "#0c4a22", metal: 0 },
 ] as const;
 
+/** `textured` keeps the wheel's own finish. Otherwise the whole wheel takes `color`. */
 export const WHEELS = [
-  {
-    id: "gts",
-    name: "Carrera GTS",
-    detail: "20 / 21-inch lightweight design",
-    price: 0,
-  },
-  {
-    id: "spyder",
-    name: "RS Spyder",
-    detail: "20 / 21-inch multi-spoke design",
-    price: 2400,
-  },
+  { id: "classic", name: "Black centre", color: "#26262a", textured: true },
+  { id: "polished", name: "Polished", color: "#9a9da3", textured: false },
+  { id: "gold", name: "Gold", color: "#8f6c30", textured: false },
 ] as const;
 
-export const TRIMS = [
-  {
-    id: "black",
-    name: "Black Race-Tex",
-    color: "#282828",
-    detail: "A focused, understated cabin.",
-    price: 0,
-  },
-  {
-    id: "red",
-    name: "Black / Bordeaux",
-    color: "#63262e",
-    detail: "A contrasting leather concept.",
-    price: 2800,
-  },
-  {
-    id: "chalk",
-    name: "Black / Chalk",
-    color: "#c0bcb5",
-    detail: "A lighter leather concept.",
-    price: 2200,
-  },
+export const HEIGHTS = [
+  { id: "standard", name: "Standard" },
+  { id: "lowered", name: "Lowered" },
 ] as const;
 
-export const BASE_PRICE = 164900;
-export const STORAGE_KEY = "porsche-911-studio.garage.v1";
+export const STORAGE_KEY = "porsche-911-studio.garage.v2";
 export const MAX_BUILDS = 12;
 export const DEFAULT_CONFIG: Configuration = {
-  paint: "white",
-  wheels: "gts",
-  trim: "black",
+  paint: "red",
+  wheels: "classic",
+  height: "standard",
 };
 
 export type Configuration = {
   paint: (typeof PAINTS)[number]["id"];
   wheels: (typeof WHEELS)[number]["id"];
-  trim: (typeof TRIMS)[number]["id"];
+  height: (typeof HEIGHTS)[number]["id"];
 };
 
 export type SavedBuild = {
@@ -64,6 +40,8 @@ export type SavedBuild = {
   name: string;
   config: Configuration;
   updatedAt: string;
+  /** A small photo of the car, taken when it was saved. */
+  picture?: string;
 };
 
 type GarageStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
@@ -74,7 +52,7 @@ export function isConfiguration(value: unknown): value is Configuration {
   return (
     PAINTS.some((item) => item.id === config.paint) &&
     WHEELS.some((item) => item.id === config.wheels) &&
-    TRIMS.some((item) => item.id === config.trim)
+    HEIGHTS.some((item) => item.id === config.height)
   );
 }
 
@@ -82,21 +60,9 @@ export function selections(config: Configuration) {
   return {
     paint: PAINTS.find((item) => item.id === config.paint)!,
     wheels: WHEELS.find((item) => item.id === config.wheels)!,
-    trim: TRIMS.find((item) => item.id === config.trim)!,
+    height: HEIGHTS.find((item) => item.id === config.height)!,
   };
 }
-
-export function totalPrice(config: Configuration) {
-  const { paint, wheels, trim } = selections(config);
-  return BASE_PRICE + paint.price + wheels.price + trim.price;
-}
-
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-export const money = (amount: number) => currency.format(amount);
 
 function isSavedBuild(value: unknown): value is SavedBuild {
   if (!value || typeof value !== "object") return false;
@@ -109,7 +75,9 @@ function isSavedBuild(value: unknown): value is SavedBuild {
     build.name.length <= 48 &&
     isConfiguration(build.config) &&
     typeof build.updatedAt === "string" &&
-    Number.isFinite(Date.parse(build.updatedAt))
+    Number.isFinite(Date.parse(build.updatedAt)) &&
+    (build.picture === undefined ||
+      (typeof build.picture === "string" && /^data:image\/(jpeg|png);base64,/.test(build.picture)))
   );
 }
 
@@ -125,7 +93,7 @@ export function readGarage(storage: GarageStorage): SavedBuild[] {
     );
   }
   if (
-    data?.version !== 1 ||
+    data?.version !== 2 ||
     !Array.isArray(data.builds) ||
     data.builds.length > MAX_BUILDS
   ) {
@@ -170,13 +138,13 @@ export function saveBuild(
     { ...build, name: build.name.trim() },
     ...current.filter((item) => item.id !== build.id),
   ];
-  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, builds: next }));
+  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, builds: next }));
   return next;
 }
 
 export function removeBuild(storage: GarageStorage, id: string): SavedBuild[] {
   const next = readGarage(storage).filter((build) => build.id !== id);
-  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, builds: next }));
+  storage.setItem(STORAGE_KEY, JSON.stringify({ version: 2, builds: next }));
   return next;
 }
 

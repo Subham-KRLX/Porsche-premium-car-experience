@@ -15,14 +15,12 @@ const {
   DEFAULT_CONFIG,
   PAINTS,
   WHEELS,
-  TRIMS,
-  BASE_PRICE,
+  HEIGHTS,
   STORAGE_KEY,
   MAX_BUILDS,
   readGarage,
   saveBuild,
   removeBuild,
-  totalPrice,
   isConfiguration,
 } = studio;
 
@@ -47,17 +45,30 @@ test("an empty garage does not create or overwrite storage", () => {
   assert.equal(store.getItem(STORAGE_KEY), null);
 });
 
-test("every valid option combination has the expected itemized price", () => {
+test("every combination of options is valid", () => {
   for (const paint of PAINTS)
     for (const wheel of WHEELS)
-      for (const trim of TRIMS) {
-        const config = { paint: paint.id, wheels: wheel.id, trim: trim.id };
-        assert.equal(isConfiguration(config), true);
-        assert.equal(
-          totalPrice(config),
-          BASE_PRICE + paint.price + wheel.price + trim.price,
-        );
-      }
+      for (const height of HEIGHTS)
+        assert.equal(isConfiguration({ paint: paint.id, wheels: wheel.id, height: height.id }), true);
+});
+
+test("every home page colour can be opened in the studio", () => {
+  const ignition = {};
+  runInNewContext(
+    ts.transpileModule(readFileSync(resolve(__dirname, "../src/lib/ignition.ts"), "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS },
+    }).outputText,
+    { exports: ignition },
+  );
+  for (const paint of ignition.PAINTS)
+    assert.equal(PAINTS.find((item) => item.id === paint.id)?.color, paint.color);
+});
+
+test("a saved picture must be an image, not any other text", () => {
+  const store = storage();
+  saveBuild(store, { ...build("one"), picture: "data:image/jpeg;base64,abc" });
+  assert.equal(readGarage(store)[0].picture, "data:image/jpeg;base64,abc");
+  assert.throws(() => saveBuild(store, { ...build("two"), picture: "javascript:alert(1)" }));
 });
 
 test("unknown or missing configuration choices are rejected", () => {
@@ -68,7 +79,7 @@ test("unknown or missing configuration choices are rejected", () => {
     "white",
     { ...DEFAULT_CONFIG, paint: "invalid" },
     { ...DEFAULT_CONFIG, wheels: null },
-    { ...DEFAULT_CONFIG, trim: "invalid" },
+    { ...DEFAULT_CONFIG, height: "invalid" },
   ])
     assert.equal(isConfiguration(input), false);
 });
@@ -77,13 +88,13 @@ test("saving and reopening preserves selections and trims the name", () => {
   const store = storage();
   saveBuild(store, {
     ...build("first", "  Weekend 911  "),
-    config: { paint: "red", wheels: "spyder", trim: "chalk" },
+    config: { paint: "blue", wheels: "gold", height: "lowered" },
   });
   const saved = readGarage(store)[0];
   assert.equal(saved.name, "Weekend 911");
-  assert.equal(saved.config.paint, "red");
-  assert.equal(saved.config.wheels, "spyder");
-  assert.equal(saved.config.trim, "chalk");
+  assert.equal(saved.config.paint, "blue");
+  assert.equal(saved.config.wheels, "gold");
+  assert.equal(saved.config.height, "lowered");
 });
 
 test("updating a saved build does not duplicate it or alter other builds", () => {
@@ -101,7 +112,7 @@ test("updating a saved build does not duplicate it or alter other builds", () =>
   );
   assert.equal(
     readGarage(store).find((item) => item.id === "two").config.paint,
-    "white",
+    "red",
   );
 });
 
@@ -118,15 +129,15 @@ test("delete removes only the requested build and preserves unrelated browser da
 for (const raw of [
   "{broken",
   "null",
-  JSON.stringify({ version: 2, builds: [] }),
-  JSON.stringify({ version: 1, builds: [null] }),
+  JSON.stringify({ version: 1, builds: [] }),
+  JSON.stringify({ version: 2, builds: [null] }),
   JSON.stringify({
-    version: 1,
+    version: 2,
     builds: [{ ...build(), config: { paint: "bad" } }],
   }),
-  JSON.stringify({ version: 1, builds: [build(), build()] }),
+  JSON.stringify({ version: 2, builds: [build(), build()] }),
   JSON.stringify({
-    version: 1,
+    version: 2,
     builds: [{ ...build(), updatedAt: "bad-date" }],
   }),
 ]) {
@@ -171,20 +182,4 @@ test("blocked or full browser storage reports failure instead of claiming succes
     throw new Error("SecurityError");
   };
   assert.throws(() => readGarage(store), /SecurityError/);
-});
-
-test("all paint, wheel and view combinations have distinct HTTPS image references", () => {
-  const renders = require("../src/lib/studio-renders.json");
-  assert.equal(Object.keys(renders).length, PAINTS.length * WHEELS.length * 3);
-  assert.equal(
-    new Set(Object.values(renders)).size,
-    Object.keys(renders).length,
-  );
-  for (const paint of PAINTS)
-    for (const wheel of WHEELS)
-      for (const view of ["front", "side", "rear"]) {
-        const url = new URL(renders[`${paint.id}-${wheel.id}-${view}`]);
-        assert.equal(url.protocol, "https:");
-        assert.equal(url.hostname, "prs.porsche.com");
-      }
 });

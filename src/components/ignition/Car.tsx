@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, type ThreeElements } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { driveAmount, PAINTS, ramp, scanPosition, SCAN_EDGE, studioAmount, type Drive } from "@/lib/ignition";
+import { APART, driveAmount, PAINTS, ramp, scanPosition, SCAN_EDGE, studioAmount, type Drive, type Piece } from "@/lib/ignition";
 
 const MODEL = "/models/930-turbo.glb";
 const LITE_MODEL = "/models/930-turbo-lite.glb";
@@ -53,7 +53,43 @@ type Parts = {
   tail: THREE.MeshStandardMaterial[];
   clip: THREE.Plane;
   cut: { value: number };
+  rim: THREE.MeshStandardMaterial;
+  rimMap: THREE.Texture | null;
+  pieces: LoosePiece[];
 };
+
+/** Something that can be moved off the car, and which way it goes, in its parent's own space. */
+type LoosePiece = { piece: Piece; object: THREE.Object3D; home: THREE.Vector3; away: THREE.Vector3; up: THREE.Vector3 };
+
+const SHELL_MESHES = ["Object_30", "Object_103", "Object_105", "Object_113"];
+
+/** Sorts the car's parts into groups that can be lifted away. */
+function looseParts(solid: THREE.Group, wheels: Set<THREE.Object3D>): LoosePiece[] {
+  solid.updateMatrixWorld(true);
+  const loose: LoosePiece[] = [];
+  const add = (piece: Piece, object: THREE.Object3D, direction: THREE.Vector3) => {
+    const toLocal = new THREE.Matrix3().setFromMatrix4(object.parent!.matrixWorld).invert();
+    loose.push({
+      piece,
+      object,
+      home: object.position.clone(),
+      away: direction.clone().divideScalar(SCALE).applyMatrix3(toLocal),
+      up: new THREE.Vector3(0, 1 / SCALE, 0).applyMatrix3(toLocal),
+    });
+  };
+  const centre = (object: THREE.Object3D) => new THREE.Box3().setFromObject(object).getCenter(new THREE.Vector3());
+
+  wheels.forEach((wheel) => add("wheels", wheel, new THREE.Vector3(Math.sign(centre(wheel).x) * APART.wheels, 0, 0)));
+  solid.traverse((object) => {
+    if (!(object instanceof THREE.Mesh) || !object.parent || wheels.has(object.parent)) return;
+    const name = (object.material as THREE.Material).name;
+    const { z } = centre(object);
+    if (name === "glass") add("glass", object, new THREE.Vector3(0, APART.glass, 0));
+    else if (SHELL_MESHES.includes(object.name)) add("shell", object, new THREE.Vector3(0, APART.shell, 0));
+    else if (Math.abs(z) > 1.4) add("trim", object, new THREE.Vector3(0, 0, Math.sign(z) * APART.trim));
+  });
+  return loose;
+}
 
 // The model uses one material for every lamp, so the lenses are told apart by mesh.
 const HEADLAMP_MESH = "Object_130";
@@ -71,6 +107,8 @@ function buildParts(source: THREE.Group, brightness: number): Parts {
   const tail: THREE.MeshStandardMaterial[] = [];
   const materials = new Map<string, THREE.Material>();
   const wheels = new Set<THREE.Object3D>();
+  let rim = new THREE.MeshStandardMaterial();
+  let rimMap: THREE.Texture | null = null;
 
   solid.traverse((object) => {
     if (!(object instanceof THREE.Mesh)) return;
@@ -98,7 +136,11 @@ function buildParts(source: THREE.Group, brightness: number): Parts {
         copy.metalness = 0;
         copy.roughness = 0.25;
       }
-      if (copy.name === "930_rim") copy.color.setScalar(2.4);
+      if (copy.name === "930_rim") {
+        copy.color.setScalar(2.4);
+        rim = copy;
+        rimMap = copy.map;
+      }
       if (isHeadlamp || isTailLamp) {
         copy.emissive.set(isHeadlamp ? "#fff0d2" : "#ff2a1a");
         copy.emissiveMap = copy.map;
@@ -115,6 +157,8 @@ function buildParts(source: THREE.Group, brightness: number): Parts {
   // The artist parked the car with its front wheels turned. Point all four straight ahead.
   wheels.forEach((wheel) => wheel.rotation.set(0, 0, 0));
 
+  const pieces = looseParts(solid, wheels);
+
   const xrayMaterial = new THREE.ShaderMaterial({
     vertexShader: xrayVertex,
     fragmentShader: xrayFragment,
@@ -128,7 +172,7 @@ function buildParts(source: THREE.Group, brightness: number): Parts {
   xray.traverse((object) => {
     if (object instanceof THREE.Mesh) object.material = xrayMaterial;
   });
-  return { solid, xray, wheels: [...wheels], paint, lamps, tail, clip, cut };
+  return { solid, xray, wheels: [...wheels], paint, lamps, tail, clip, cut, rim, rimMap, pieces };
 }
 
 /** `glow` makes up for the missing bloom on simpler devices. */
@@ -172,12 +216,29 @@ export function Car({ drive, lite, glow }: { drive: Drive; lite: boolean; glow: 
       frame.current.position.z = scan;
     }
 
+    if (drive.rims) {
+      const map = drive.rims.textured ? parts.rimMap : null;
+      if (parts.rim.map !== map) {
+        parts.rim.map = map;
+        parts.rim.needsUpdate = true;
+      }
+      if (map) parts.rim.color.setScalar(2.4);
+      else parts.rim.color.set(drive.rims.color);
+    }
+    const drop = (drive.drop ?? 0) * 0.045;
+    if (drive.apart || drive.drop !== undefined) {
+      parts.pieces.forEach(({ piece, object, home, away, up }) => {
+        object.position.copy(home).addScaledVector(away, drive.apart?.[piece] ?? 0);
+        if (piece === "wheels") object.position.addScaledVector(up, drop);
+      });
+    }
+
     const roll = (drive.distance - lastDistance.current) / WHEEL_RADIUS;
     lastDistance.current = drive.distance;
     parts.wheels.forEach((wheel) => (wheel.rotation.x = (wheel.rotation.x + roll) % (Math.PI * 2)));
     if (car.current) {
       const idle = started && !reducedMotion ? Math.sin(time * 46) * 0.0011 : 0;
-      car.current.position.y = GROUND + idle + driving * Math.sin(time * 9) * 0.004;
+      car.current.position.y = GROUND - drop + idle + driving * Math.sin(time * 9) * 0.004;
       car.current.rotation.x = -driving * drive.speed * 0.014;
       car.current.rotation.y = drive.spin * studioAmount(progress);
     }
@@ -240,6 +301,8 @@ function Bulbs({ drive }: { drive: Drive }) {
     if (group.current) {
       group.current.visible = amount > 0.02;
       group.current.rotation.y = drive.spin * studioAmount(drive.progress);
+      group.current.position.y = -(drive.drop ?? 0) * 0.045;
+      if (drive.apart) group.current.visible = Object.values(drive.apart).every((apart) => apart < 0.02) && amount > 0.02;
     }
     material.uniforms.uLit.value = amount;
   });
@@ -308,7 +371,7 @@ const engineMaterial = (color: string) =>
 
 const FINS = [0.17, 0.205, 0.24, 0.275, 0.31, 0.345];
 
-/** A simplified flat-six, only visible during the X-ray. */
+/** A simplified flat-six, only visible during the X-ray or with the body off. */
 function FlatSix({ drive, glow }: { drive: Drive; glow: number }) {
   const group = useRef<THREE.Group>(null);
   const pistons = useRef<(THREE.Mesh | null)[]>([]);
@@ -318,7 +381,8 @@ function FlatSix({ drive, glow }: { drive: Drive; glow: number }) {
 
   useFrame((_, delta) => {
     if (!group.current) return;
-    const shown = glow * ramp(drive.progress, 0.39, 0.43) * (1 - ramp(drive.progress, 0.53, 0.56));
+    const scanned = ramp(drive.progress, 0.39, 0.43) * (1 - ramp(drive.progress, 0.53, 0.56));
+    const shown = glow * Math.max(scanned, ramp(drive.apart?.shell ?? 0, 0.5, 1));
     group.current.visible = shown > 0.01;
     if (!group.current.visible) return;
     if (!drive.reducedMotion) phase.current += Math.min(delta, 0.05) * (5 + drive.speed * 22);

@@ -44,6 +44,7 @@ export default memo(function Scene({ drive, active, lite, onReady }: SceneProps)
         <PerformanceMonitor onDecline={() => setSlow(true)} flipflops={1} />
       </Suspense>
       <Tunnel drive={drive} />
+      <Capture drive={drive} />
       {rich && (
         <EffectComposer multisampling={4}>
           <N8AO halfRes aoRadius={0.5} distanceFalloff={0.6} intensity={2.2} />
@@ -60,7 +61,10 @@ export default memo(function Scene({ drive, active, lite, onReady }: SceneProps)
 const Shadow = memo(function Shadow({ drive }: { drive: Drive }) {
   const group = useRef<THREE.Group>(null);
   useFrame(() => {
-    if (group.current) group.current.rotation.y = drive.spin * studioAmount(drive.progress);
+    if (!group.current) return;
+    group.current.rotation.y = drive.spin * studioAmount(drive.progress);
+    // The baked shadow only fits a car in one piece.
+    group.current.visible = !drive.apart || Object.values(drive.apart).every((amount) => amount < 0.05);
   });
   return (
     <group ref={group}>
@@ -68,6 +72,36 @@ const Shadow = memo(function Shadow({ drive }: { drive: Drive }) {
     </group>
   );
 });
+
+/** Lets a page ask for a picture of the car, cropped to 16:9. */
+function Capture({ drive }: { drive: Drive }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    drive.capture = () => {
+      if (!(camera instanceof THREE.PerspectiveCamera)) return "";
+      const toneMapping = gl.toneMapping;
+      gl.toneMapping = THREE.NeutralToneMapping;
+      camera.clearViewOffset();
+      gl.setRenderTarget(null);
+      gl.render(scene, camera);
+      const source = gl.domElement;
+      const width = Math.min(source.width, (source.height * 16) / 9) * 0.8;
+      const height = (width * 9) / 16;
+      const picture = document.createElement("canvas");
+      picture.width = 800;
+      picture.height = 450;
+      picture
+        .getContext("2d")
+        ?.drawImage(source, (source.width - width) / 2, (source.height - height) / 2, width, height, 0, 0, 800, 450);
+      gl.toneMapping = toneMapping;
+      return picture.toDataURL("image/jpeg", 0.82);
+    };
+    return () => {
+      drive.capture = undefined;
+    };
+  }, [drive, gl, scene, camera]);
+  return null;
+}
 
 function Ready({ onReady }: { onReady: () => void }) {
   useEffect(onReady, [onReady]);
@@ -78,7 +112,7 @@ function CameraRig({ drive }: { drive: Drive }) {
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera, size, clock, scene }) => {
     if (!(camera instanceof THREE.PerspectiveCamera)) return;
-    const pose = cameraAt(drive.progress);
+    const pose = drive.pose ? { ...drive.pose, angle: (drive.pose.angle * Math.PI) / 180 } : cameraAt(drive.progress);
     const aspect = size.width / size.height;
     const portrait = aspect < 1;
     // Text takes up more of a short phone, so lift the car further.
@@ -99,9 +133,9 @@ function CameraRig({ drive }: { drive: Drive }) {
       pose.height + (Math.random() - 0.5) * shake,
       Math.cos(angle) * radius,
     );
-    camera.lookAt(look.set(...pose.look));
+    camera.lookAt(look.set(pose.look[0], pose.look[1], pose.look[2]));
     camera.fov = 32 + driveAmount(drive.progress) * (6 + drive.speed * 14);
-    const [x, y] = portrait ? [0, -0.08 - short - studioAmount(drive.progress) * 0.1] : pose.shift;
+    const [x, y] = drive.pose ? pose.shift : portrait ? [0, -0.08 - short - studioAmount(drive.progress) * 0.1] : pose.shift;
     camera.setViewOffset(size.width, size.height, -x * size.width, -y * size.height, size.width, size.height);
   });
   return null;

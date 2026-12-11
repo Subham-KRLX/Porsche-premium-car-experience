@@ -15,7 +15,41 @@ export type Drive = {
   distance: number;
   paint: Paint;
   reducedMotion: boolean;
+  /** Replaces the scroll story's camera, for pages that place it themselves. */
+  pose?: Pose;
+  rims?: Rims;
+  /** 0 = standard ride height, 1 = lowered. */
+  drop?: number;
+  /** 0 = in one piece, 1 = fully taken apart. One value per group of parts. */
+  apart?: Record<Piece, number>;
+  /** Takes a small picture of the car. */
+  capture?: () => string;
 };
+
+export type Rims = { id: string; name: string; detail: string; color: string; textured: boolean };
+
+/** The groups the car comes apart into. */
+export type Piece = "shell" | "glass" | "wheels" | "trim";
+
+/** How far each group moves, in metres. Trim and wheels move outward instead of along one line. */
+export const APART: Record<Piece, number> = { shell: 0.85, glass: 1.35, wheels: 0.75, trim: 0.6 };
+
+export type Pose = Omit<CameraKey, "at">;
+
+/** A drive that is already parked in the studio with its lights on. */
+export const parkedDrive = (paint: Paint, pose: Pose): Drive => ({
+  progress: 1,
+  speed: 0,
+  ignition: 1,
+  started: false,
+  rpm: 0,
+  spin: 0,
+  spinSpeed: 0,
+  distance: 0,
+  paint,
+  reducedMotion: false,
+  pose,
+});
 
 export type Paint = { id: string; name: string; color: string; metal: number };
 
