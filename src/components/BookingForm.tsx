@@ -28,12 +28,12 @@ export const BookingForm = () => {
   return (
     <section id="booking" className="py-32 px-6 bg-zinc-950">
       <div className="container mx-auto max-w-6xl">
-        <div className="grid md:grid-cols-2 gap-20 items-center">
+        <div className="grid md:grid-cols-2 gap-20 items-center *:min-w-0">
           <div id="experience">
             <span className="text-porsche-red uppercase tracking-[0.3em] font-bold text-sm mb-6 block">
               Experience
             </span>
-            <h2 className="text-5xl md:text-7xl font-heading font-bold uppercase mb-8 leading-tight">
+            <h2 className="text-4xl sm:text-5xl lg:text-7xl font-heading font-bold uppercase mb-8 leading-tight">
               The Art of <br />
               <span className="italic">Performance.</span>
             </h2>
@@ -65,7 +65,7 @@ export const BookingForm = () => {
 
           <div className="relative">
             <div className="absolute -inset-1 bg-gradient-to-r from-porsche-red to-transparent opacity-20 blur-xl" />
-            <div className="relative glass p-10 md:p-12">
+            <div className="relative glass p-6 sm:p-10 md:p-12">
               {!isSubmitted ? (
                 <form onSubmit={handleSubmit} aria-label="Test drive request preview" aria-describedby={`${id}-notice`} className="space-y-6">
                   <p id={`${id}-notice`} className="text-sm text-zinc-300 leading-relaxed">

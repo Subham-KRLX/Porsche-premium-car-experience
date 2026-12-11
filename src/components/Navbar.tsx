@@ -56,9 +56,7 @@ export const Navbar = () => {
     { name: "Models", href: "/models" },
     { name: "911 Studio", href: "/studio" },
     { name: "Experience", href: "/experience" },
-    { name: "Shop", href: "/shop" },
-    { name: "Service", href: "/service" },
-    { name: "Account", href: "/dashboard" },
+    { name: "Book a drive", href: "/#booking" },
   ];
 
   return (
@@ -66,7 +64,7 @@ export const Navbar = () => {
       ref={navRef}
       aria-label="Main navigation"
       className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
-        isScrolled ? "bg-black/80 backdrop-blur-md py-4" : "bg-transparent py-8"
+        isScrolled ? "bg-linear-to-b from-black/90 to-transparent py-5" : "py-8"
       }`}
     >
       <div className="container mx-auto px-6 flex items-center justify-between">
@@ -92,7 +90,7 @@ export const Navbar = () => {
           ))}
         </div>
 
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center lg:hidden">
           <button
             ref={toggleRef}
             type="button"

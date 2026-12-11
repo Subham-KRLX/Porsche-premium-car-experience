@@ -1,4 +1,5 @@
 "use client";
+import { Footer } from "@/components/Footer";
 import { useState } from "react";
 import Link from "next/link";
 import { 
@@ -181,60 +182,63 @@ export default function DashboardPage() {
   };
 
   return (
-    <main className="pt-24 min-h-screen bg-black text-white">
-      <div className="container mx-auto px-6 mb-12 flex justify-between items-center">
-        <Link href="/" className="inline-flex items-center space-x-2 text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold">
-          <ArrowLeft size={16} />
-          <span>Back to Home</span>
-        </Link>
-        {activeTab !== "overview" && (
-          <button 
-            onClick={() => setActiveTab("overview")}
-            className="text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold"
-          >
-            Overview
-          </button>
-        )}
-      </div>
-
-      <section className="container mx-auto px-6 py-12">
-        <div className="flex items-center justify-between mb-16">
-          <div>
-            <span className="text-porsche-red uppercase tracking-[0.3em] font-bold text-sm mb-6 block">
-              {activeTab === "overview" ? "Account Overview" : `Account / ${activeTab}`}
-            </span>
-            <h1 className="text-6xl md:text-8xl font-heading font-bold uppercase">
-              {activeTab === "overview" ? (
-                <>Welcome Back, <br/><span className="italic font-light">Porsche Driver.</span></>
-              ) : (
-                menuItems.find(i => i.id === activeTab)?.title
-              )}
-            </h1>
-          </div>
-          <button className="hidden md:flex items-center space-x-3 text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold">
-            <LogOut size={18} />
-            <span>Sign Out</span>
-          </button>
+    <>
+      <main className="pt-24 min-h-screen bg-black text-white">
+        <div className="container mx-auto px-6 mb-12 flex justify-between items-center">
+          <Link href="/" className="inline-flex items-center space-x-2 text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold">
+            <ArrowLeft size={16} />
+            <span>Back to Home</span>
+          </Link>
+          {activeTab !== "overview" && (
+            <button 
+              onClick={() => setActiveTab("overview")}
+              className="text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold"
+            >
+              Overview
+            </button>
+          )}
         </div>
 
-        <div className="min-h-[400px]">
-          {renderContent()}
-        </div>
-
-        {activeTab === "overview" && (
-          <div className="mt-20 p-12 border border-porsche-red/20 bg-porsche-red/5 rounded-sm animate-in fade-in duration-1000 delay-500">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-              <div>
-                <h2 className="text-3xl font-bold uppercase mb-4 italic">Ready for your next journey?</h2>
-                <p className="text-zinc-400 max-w-2xl leading-relaxed">Your 911 Carrera GTS configuration is saved and ready for final review. Contact your dealer to proceed with the reservation.</p>
-              </div>
-              <Link href="/models" className="inline-block bg-white text-black px-10 py-5 uppercase tracking-widest text-sm font-bold hover:bg-porsche-red hover:text-white transition-all duration-300 text-center whitespace-nowrap">
-                View Configuration
-              </Link>
+        <section className="container mx-auto px-6 py-12">
+          <div className="flex items-center justify-between mb-16">
+            <div>
+              <span className="text-porsche-red uppercase tracking-[0.3em] font-bold text-sm mb-6 block">
+                {activeTab === "overview" ? "Account Overview" : `Account / ${activeTab}`}
+              </span>
+              <h1 className="text-6xl md:text-8xl font-heading font-bold uppercase">
+                {activeTab === "overview" ? (
+                  <>Welcome Back, <br/><span className="italic font-light">Porsche Driver.</span></>
+                ) : (
+                  menuItems.find(i => i.id === activeTab)?.title
+                )}
+              </h1>
             </div>
+            <button className="hidden md:flex items-center space-x-3 text-zinc-500 hover:text-white transition-colors uppercase tracking-widest text-xs font-bold">
+              <LogOut size={18} />
+              <span>Sign Out</span>
+            </button>
           </div>
-        )}
-      </section>
-    </main>
+
+          <div className="min-h-[400px]">
+            {renderContent()}
+          </div>
+
+          {activeTab === "overview" && (
+            <div className="mt-20 p-12 border border-porsche-red/20 bg-porsche-red/5 rounded-sm animate-in fade-in duration-1000 delay-500">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+                <div>
+                  <h2 className="text-3xl font-bold uppercase mb-4 italic">Ready for your next journey?</h2>
+                  <p className="text-zinc-400 max-w-2xl leading-relaxed">Your 911 Carrera GTS configuration is saved and ready for final review. Contact your dealer to proceed with the reservation.</p>
+                </div>
+                <Link href="/models" className="inline-block bg-white text-black px-10 py-5 uppercase tracking-widest text-sm font-bold hover:bg-porsche-red hover:text-white transition-all duration-300 text-center whitespace-nowrap">
+                  View Configuration
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }
